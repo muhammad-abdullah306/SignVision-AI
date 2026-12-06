@@ -1,5 +1,4 @@
+streamlit
 tensorflow==2.16.1
-fastapi
-uvicorn
-python-multipart
+numpy<2
 pillow
