@@ -15,6 +15,126 @@ st.set_page_config(
     layout="wide"
 )
 
+# CUSTOM CSS DESIGN ONLY
+st.markdown("""
+<style>
+
+/* Main Background */
+.stApp {
+    background: linear-gradient(135deg, #f4f8ff 0%, #e8f1ff 50%, #f8fbff 100%);
+}
+
+/* Main Container */
+.block-container {
+    max-width: 1200px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+/* Main Title */
+h1 {
+    color: #073b78 !important;
+    font-weight: 800 !important;
+    letter-spacing: -1px;
+}
+
+/* Section Headings */
+h2, h3 {
+    color: #104b89 !important;
+    font-weight: 700 !important;
+}
+
+/* Paragraphs */
+p {
+    color: #334b68;
+}
+
+/* Buttons */
+div.stButton > button,
+div.stLinkButton > a,
+div.stDownloadButton > button {
+    background: linear-gradient(110deg, #0756b9, #1686df);
+    color: white !important;
+    border: none;
+    border-radius: 12px;
+    font-weight: 650;
+    transition: all 0.25s ease;
+    box-shadow: 0 5px 14px rgba(0, 75, 160, 0.14);
+}
+
+div.stButton > button:hover,
+div.stLinkButton > a:hover,
+div.stDownloadButton > button:hover {
+    background: linear-gradient(110deg, #063d83, #0873c9);
+    color: white !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 75, 160, 0.23);
+}
+
+/* File Upload */
+div[data-testid="stFileUploader"] {
+    background: white;
+    border: 2px dashed #5799df;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 5px 18px rgba(0, 60, 130, 0.06);
+}
+
+/* Metrics */
+div[data-testid="stMetric"] {
+    background: white;
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid #d9e8fa;
+    box-shadow: 0 6px 18px rgba(0, 60, 130, 0.07);
+}
+
+/* Uploaded Image */
+div[data-testid="stImage"] img {
+    border-radius: 16px;
+    border: 2px solid #dceaff;
+}
+
+/* Information and Success Messages */
+div[data-testid="stAlert"] {
+    border-radius: 13px;
+}
+
+/* Progress Bar */
+div[data-testid="stProgressBar"] > div {
+    background-color: #d8e8fa;
+}
+
+div[data-testid="stProgressBar"] > div > div {
+    background: linear-gradient(90deg, #0756b9, #27a1ed);
+}
+
+/* Horizontal Dividers */
+hr {
+    border-color: #cbdcf0;
+    margin-top: 25px;
+    margin-bottom: 25px;
+}
+
+/* Footer */
+.stCaption {
+    color: #66809e;
+}
+
+/* Resource Link Buttons */
+div.stLinkButton {
+    border-radius: 12px;
+}
+
+/* Smooth appearance */
+[data-testid="stVerticalBlock"] {
+    gap: 1rem;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
 BASE_DIR = Path(__file__).resolve().parent
 
 MODEL_PATH = BASE_DIR / "signvision_model.keras"
@@ -254,4 +374,3 @@ with col2:
 
 st.divider()
 st.caption("SignVision AI | Deep Learning Project | BSCS")
-
