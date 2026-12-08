@@ -1,5 +1,6 @@
 
 import json
+import io
 from pathlib import Path
 
 import streamlit as st
@@ -14,6 +15,7 @@ st.set_page_config(
     page_icon="🤟",
     layout="wide"
 )
+
 
 # CUSTOM CSS DESIGN ONLY
 st.markdown("""
@@ -93,6 +95,8 @@ div[data-testid="stMetric"] {
 div[data-testid="stImage"] img {
     border-radius: 16px;
     border: 2px solid #dceaff;
+    max-width: 100%;
+    height: auto;
 }
 
 /* Information and Success Messages */
@@ -192,18 +196,41 @@ uploaded_file = st.file_uploader(
 if uploaded_file is not None:
 
     try:
-        image = Image.open(uploaded_file).convert("RGB")
+        # Read uploaded image safely
+        image_bytes = uploaded_file.getvalue()
+
+        # Convert image into RGB format
+        image = Image.open(
+            io.BytesIO(image_bytes)
+        ).convert("RGB")
+
+        # Fully load image into memory
+        image.load()
+
+        # Convert image to PNG for reliable preview
+        preview_buffer = io.BytesIO()
+
+        image.save(
+            preview_buffer,
+            format="PNG"
+        )
+
+        preview_buffer.seek(0)
 
         col1, col2 = st.columns(2)
 
         with col1:
+
+            # Display uploaded image
             st.image(
-                image,
+                preview_buffer.getvalue(),
                 caption="Uploaded Hand Gesture",
-                use_container_width=True
+                use_container_width=True,
+                output_format="PNG"
             )
 
         with col2:
+
             st.subheader("AI Prediction")
 
             if st.button("Recognize Sign", type="primary"):
@@ -266,6 +293,7 @@ if uploaded_file is not None:
 else:
     st.info("Please upload a JPG, PNG, or WEBP image to begin.")
 
+
 st.divider()
 
 st.caption("SignVision AI | Deep Learning Project | BSCS")
@@ -275,10 +303,12 @@ st.caption("SignVision AI | Deep Learning Project | BSCS")
 st.divider()
 
 st.header("📚 Project Resources")
+
 st.write(
     "Explore the dataset, source code, model demonstration, "
     "project report, and presentation for SignVision AI."
 )
+
 
 # Resource 1: Dataset and Code
 st.subheader("Dataset & Code Details")
@@ -299,10 +329,13 @@ with col2:
         use_container_width=True
     )
 
+
 st.divider()
+
 
 # Resource 2: Model Demo
 st.subheader("🤖 Model Predictions / Demonstration")
+
 st.write(
     "Upload a hand-sign image in the recognition section "
     "and test the trained model."
@@ -310,7 +343,9 @@ st.write(
 
 st.info("Model demonstration is available above in this page.")
 
+
 st.divider()
+
 
 # Resource 3: Project Report
 st.subheader("📄 Project Report")
@@ -318,17 +353,22 @@ st.subheader("📄 Project Report")
 report_path = BASE_DIR / "SignVision_AI_Project_Report.docx"
 
 if report_path.exists():
+
     with open(report_path, "rb") as f:
+
         st.download_button(
             "Download Project Report",
             data=f.read(),
             file_name="SignVision_AI_Project_Report.docx",
             mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         )
+
 else:
     st.warning("Project report file not found.")
 
+
 st.divider()
+
 
 # Resource 4: Presentation and YouTube
 st.subheader("🎥 Presentation & YouTube Video")
@@ -336,22 +376,28 @@ st.subheader("🎥 Presentation & YouTube Video")
 ppt_path = BASE_DIR / "SignVision-AI.pptx"
 
 if ppt_path.exists():
+
     with open(ppt_path, "rb") as f:
+
         st.download_button(
             "View / Download Presentation",
             data=f.read(),
             file_name="SignVision-AI.pptx",
             mime="application/vnd.openxmlformats-officedocument.presentationml.presentation"
         )
+
 else:
     st.warning("Presentation file not found.")
+
 
 st.link_button(
     "Watch YouTube Video",
     "https://youtu.be/Fv7TCbgCf78"
 )
 
+
 st.divider()
+
 
 # Resource 5: GitHub and LinkedIn
 st.subheader("🌐 GitHub & LinkedIn")
@@ -372,5 +418,7 @@ with col2:
         use_container_width=True
     )
 
+
 st.divider()
+
 st.caption("SignVision AI | Deep Learning Project | BSCS")
