@@ -149,3 +149,109 @@ else:
 st.divider()
 
 st.caption("SignVision AI | Deep Learning Project | BSCS")
+
+
+# PROJECT RESOURCES
+st.divider()
+
+st.header("📚 Project Resources")
+st.write(
+    "Explore the dataset, source code, model demonstration, "
+    "project report, and presentation for SignVision AI."
+)
+
+# Resource 1: Dataset and Code
+st.subheader("Dataset & Code Details")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.link_button(
+        "View Dataset & Code",
+        "https://github.com/muhammad-abdullah306/SignVision-AI",
+        use_container_width=True
+    )
+
+with col2:
+    st.link_button(
+        "Download ASL Dataset",
+        "https://www.kaggle.com/datasets/grassknoted/asl-alphabet/download",
+        use_container_width=True
+    )
+
+st.divider()
+
+# Resource 2: Model Demo
+st.subheader("🤖 Model Predictions / Demonstration")
+st.write(
+    "Upload a hand-sign image in the recognition section "
+    "and test the trained model."
+)
+
+st.info("Model demonstration is available above in this page.")
+
+st.divider()
+
+# Resource 3: Project Report
+st.subheader("📄 Project Report")
+
+report_path = BASE_DIR / "SignVision_AI_Project_Report.docx"
+
+if report_path.exists():
+    with open(report_path, "rb") as f:
+        st.download_button(
+            "Download Project Report",
+            data=f.read(),
+            file_name="SignVision_AI_Project_Report.docx",
+            mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        )
+else:
+    st.warning("Project report file not found.")
+
+st.divider()
+
+# Resource 4: Presentation and YouTube
+st.subheader("🎥 Presentation & YouTube Video")
+
+ppt_path = BASE_DIR / "SignVision-AI.pptx"
+
+if ppt_path.exists():
+    with open(ppt_path, "rb") as f:
+        st.download_button(
+            "View / Download Presentation",
+            data=f.read(),
+            file_name="SignVision-AI.pptx",
+            mime="application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        )
+else:
+    st.warning("Presentation file not found.")
+
+st.link_button(
+    "Watch YouTube Video",
+    "https://youtu.be/Fv7TCbgCf78"
+)
+
+st.divider()
+
+# Resource 5: GitHub and LinkedIn
+st.subheader("🌐 GitHub & LinkedIn")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    st.link_button(
+        "Open GitHub",
+        "https://github.com/muhammad-abdullah306/SignVision-AI",
+        use_container_width=True
+    )
+
+with col2:
+    st.link_button(
+        "Visit My LinkedIn",
+        "https://www.linkedin.com/in/muhammad-abdullah-908a80447/",
+        use_container_width=True
+    )
+
+st.divider()
+st.caption("SignVision AI | Deep Learning Project | BSCS")
+
