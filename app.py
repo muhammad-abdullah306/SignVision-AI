@@ -1,6 +1,7 @@
 
 import json
 import io
+import base64
 from pathlib import Path
 
 import streamlit as st
@@ -207,27 +208,45 @@ if uploaded_file is not None:
         # Fully load image into memory
         image.load()
 
-        # Convert image to PNG for reliable preview
-        preview_buffer = io.BytesIO()
-
-        image.save(
-            preview_buffer,
-            format="PNG"
-        )
-
-        preview_buffer.seek(0)
-
         col1, col2 = st.columns(2)
 
         with col1:
 
-            # Display uploaded image
-            st.image(
-                preview_buffer.getvalue(),
-                caption="Uploaded Hand Gesture",
-                use_container_width=True,
-                output_format="PNG"
+            # Convert image to PNG
+            image_buffer = io.BytesIO()
+            image.save(image_buffer, format="PNG")
+
+            # Convert PNG to Base64
+            image_base64 = base64.b64encode(
+                image_buffer.getvalue()
+            ).decode("utf-8")
+
+            # Display image directly in browser
+            st.markdown(
+                f"""
+                <div style="
+                    width: 100%;
+                    display: flex;
+                    justify-content: center;
+                ">
+                    <img
+                        src="data:image/png;base64,{image_base64}"
+                        alt="Uploaded Hand Gesture"
+                        style="
+                            width: 100%;
+                            max-width: 500px;
+                            height: auto;
+                            border-radius: 16px;
+                            border: 2px solid #dceaff;
+                            object-fit: contain;
+                        "
+                    />
+                </div>
+                """,
+                unsafe_allow_html=True
             )
+
+            st.caption("Uploaded Hand Gesture")
 
         with col2:
 
