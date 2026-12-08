@@ -1,124 +1,151 @@
 
 import json
 from pathlib import Path
-from io import BytesIO
 
+import streamlit as st
 import numpy as np
 import tensorflow as tf
 from PIL import Image, UnidentifiedImageError
-from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.middleware.cors import CORSMiddleware
 
-# Project folder
+
+# Page Configuration
+st.set_page_config(
+    page_title="SignVision AI",
+    page_icon="🤟",
+    layout="wide"
+)
+
 BASE_DIR = Path(__file__).resolve().parent
 
 MODEL_PATH = BASE_DIR / "signvision_model.keras"
 LABELS_PATH = BASE_DIR / "class_names.json"
 
-# Check required files
-if not MODEL_PATH.exists():
-    raise FileNotFoundError(f"Model file not found: {MODEL_PATH}")
 
-if not LABELS_PATH.exists():
-    raise FileNotFoundError(f"Labels file not found: {LABELS_PATH}")
+# Load AI Model
+@st.cache_resource
+def load_model():
+    if not MODEL_PATH.exists():
+        raise FileNotFoundError("AI model file not found!")
 
-# Load trained AI model
-model = tf.keras.models.load_model(MODEL_PATH)
+    return tf.keras.models.load_model(MODEL_PATH)
 
-# Load class labels
-with open(LABELS_PATH, "r", encoding="utf-8") as f:
-    class_names = json.load(f)
 
-# Create API
-app = FastAPI(
-    title="SignVision AI",
-    description="ASL Alphabet Hand Gesture Recognition",
-    version="1.0"
+# Load Class Labels
+@st.cache_data
+def load_labels():
+    if not LABELS_PATH.exists():
+        raise FileNotFoundError("Class labels file not found!")
+
+    with open(LABELS_PATH, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+# Header
+st.title("🤟 SignVision AI")
+st.subheader("Sign Language Alphabet Recognition System")
+
+st.write(
+    "Upload an image of a hand gesture "
+    "and let AI recognize the sign."
 )
 
-# Allow frontend to connect to backend
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+st.divider()
+
+
+# Check required files and load model
+try:
+    model = load_model()
+    class_names = load_labels()
+
+except Exception as e:
+    st.error(f"Application loading error: {e}")
+    st.stop()
+
+
+# Image Upload
+uploaded_file = st.file_uploader(
+    "Upload Hand Gesture Image",
+    type=["jpg", "jpeg", "png", "webp"]
 )
 
 
-@app.get("/")
-def home():
-    return {
-        "message": "Welcome to SignVision AI",
-        "status": "Backend is running",
-        "classes": len(class_names)
-    }
-
-
-@app.get("/health")
-def health():
-    return {"status": "ok"}
-
-
-@app.post("/predict")
-async def predict(file: UploadFile = File(...)):
-
-    if file.content_type not in {
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    }:
-        raise HTTPException(
-            status_code=400,
-            detail="Please upload a JPG, PNG, or WEBP image."
-        )
+if uploaded_file is not None:
 
     try:
-        image_bytes = await file.read()
+        image = Image.open(uploaded_file).convert("RGB")
 
-        if len(image_bytes) > 10 * 1024 * 1024:
-            raise HTTPException(
-                status_code=413,
-                detail="Image must be smaller than 10 MB."
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.image(
+                image,
+                caption="Uploaded Hand Gesture",
+                use_container_width=True
             )
 
-        image = Image.open(
-            BytesIO(image_bytes)
-        ).convert("RGB")
+        with col2:
+            st.subheader("AI Prediction")
 
-        image = image.resize((160, 160))
+            if st.button("Recognize Sign", type="primary"):
 
-        # Convert image into a NumPy array
-        image_array = np.asarray(
-            image,
-            dtype=np.float32
-        )
+                with st.spinner("AI is analyzing your image..."):
 
-        image_array = np.expand_dims(
-            image_array,
-            axis=0
-        )
+                    # Same preprocessing as original backend
+                    processed_image = image.resize((160, 160))
 
-        # Predict hand sign
-        predictions = model.predict(
-            image_array,
-            verbose=0
-        )[0]
+                    image_array = np.asarray(
+                        processed_image,
+                        dtype=np.float32
+                    )
 
-        best_index = int(np.argmax(predictions))
+                    image_array = np.expand_dims(
+                        image_array,
+                        axis=0
+                    )
 
-        return {
-            "predicted_sign": class_names[best_index],
-            "confidence": round(
-                float(predictions[best_index]) * 100,
-                2
-            )
-        }
+                    # Model Prediction
+                    predictions = model.predict(
+                        image_array,
+                        verbose=0
+                    )[0]
 
-    except HTTPException:
-        raise
+                    best_index = int(np.argmax(predictions))
+
+                    predicted_sign = class_names[best_index]
+
+                    confidence = float(
+                        predictions[best_index]
+                    ) * 100
+
+                st.success("Prediction Completed!")
+
+                st.metric(
+                    "Predicted Sign",
+                    str(predicted_sign)
+                )
+
+                st.metric(
+                    "Confidence",
+                    f"{confidence:.2f}%"
+                )
+
+                st.progress(
+                    min(max(confidence / 100, 0.0), 1.0)
+                )
+
+                st.caption(
+                    "Prediction generated by MobileNetV2"
+                )
 
     except (UnidentifiedImageError, OSError):
-        raise HTTPException(
-            status_code=400,
-            detail="The uploaded file is not a valid image."
-        )
+        st.error("Invalid image. Please upload a valid image.")
+
+    except Exception as e:
+        st.error(f"Prediction error: {e}")
+
+else:
+    st.info("Please upload a JPG, PNG, or WEBP image to begin.")
+
+st.divider()
+
+st.caption("SignVision AI | Deep Learning Project | BSCS")
