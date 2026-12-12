@@ -411,15 +411,27 @@ if st.button("🚀 Analyze Sentiment", type="primary",
             unsafe_allow_html=True
         )
 
+        
         st.markdown(
             f"""
             <div class="result-card">
                 <div class="{result_class}">
                     {emoji} {sentiment}
                 </div>
-                <h2 style="color:#38bdf8 !important; font-weight:800; text-shadow:0 0 10px rgba(56,189,248,0.25);">
+
+                <div style="
+                    color:#38bdf8 !important;
+                    -webkit-text-fill-color:#38bdf8 !important;
+                    opacity:1 !important;
+                    font-size:38px;
+                    font-weight:850;
+                    margin-top:15px;
+                    margin-bottom:10px;
+                    text-shadow:0 0 12px rgba(56,189,248,0.30);
+                ">
                     {confidence:.2f}%
-                </h2>
+                </div>
+
                 <p class="result-subtitle">Prediction Confidence</p>
                 <p><b>Selected Model:</b> {model_name}</p>
             </div>
@@ -427,27 +439,6 @@ if st.button("🚀 Analyze Sentiment", type="primary",
             unsafe_allow_html=True
         )
 
-        st.write("")
-
-        st.markdown("### Confidence Score")
-        st.progress(float(confidence / 100))
-
-        with st.expander("🔎 View Detailed Prediction Information"):
-
-            col1, col2 = st.columns(2)
-
-            col1.metric(
-                "Positive Probability",
-                f"{probability * 100:.2f}%"
-            )
-
-            col2.metric(
-                "Negative Probability",
-                f"{(1-probability) * 100:.2f}%"
-            )
-
-            st.write(f"Decision Threshold: {threshold}")
-            st.write(f"Selected Model: {model_name}")
 
 # ================= ABOUT PROJECT =================
 
