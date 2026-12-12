@@ -1,4 +1,3 @@
-
 import json
 import io
 import base64
@@ -90,6 +89,14 @@ div[data-testid="stMetric"] {
     border-radius: 16px;
     border: 1px solid #d9e8fa;
     box-shadow: 0 6px 18px rgba(0, 60, 130, 0.07);
+}
+
+/* Confidence Percentage - Blue Color */
+.confidence-value {
+    color: #1686df !important;
+    font-size: 32px;
+    font-weight: 800;
+    text-shadow: 0 0 12px rgba(22, 134, 223, 0.22);
 }
 
 /* Uploaded Image */
@@ -290,9 +297,25 @@ if uploaded_file is not None:
                     str(predicted_sign)
                 )
 
-                st.metric(
-                    "Confidence",
-                    f"{confidence:.2f}%"
+                # Confidence Percentage - Blue Color
+                st.markdown(
+                    f'''
+                    <div style="
+                        background: white;
+                        padding: 20px;
+                        border-radius: 16px;
+                        border: 1px solid #d9e8fa;
+                        box-shadow: 0 6px 18px rgba(0, 60, 130, 0.07);
+                    ">
+                        <p style="color: #334b68; margin-bottom: 8px;">
+                            Confidence
+                        </p>
+                        <div class="confidence-value">
+                            {confidence:.2f}%
+                        </div>
+                    </div>
+                    ''',
+                    unsafe_allow_html=True
                 )
 
                 st.progress(
